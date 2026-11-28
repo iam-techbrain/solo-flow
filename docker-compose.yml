@@ -3,7 +3,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: soloflow-app
+    container_name: solo-flow-app
     restart: unless-stopped
     ports:
       - "8080:80"
@@ -14,6 +14,6 @@ services:
       retries: 3
       start_period: 5s
     labels:
-      - "app=SoloFlow"
+      - "app=solo-flow"
       - "version=2.0.0"
       - "status=healthy"
