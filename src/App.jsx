@@ -18,11 +18,59 @@ export default function App() {
   const [desktopRightTab, setDesktopRightTab] = useState('notes'); // 'notes' | 'details' | 'settings'
   const [isDesktopExpanded, setIsDesktopExpanded] = useState(false);
   const [isInstallOpen, setIsInstallOpen] = useState(false);
+  const [deferredPrompt, setDeferredPrompt] = useState(null);
+  const [isInstalled, setIsInstalled] = useState(false);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
   const [activePlayingId, setActivePlayingId] = useState(null);
 
   const recognitionRef = useRef(null);
   const speechSynthRef = useRef(window.speechSynthesis || null);
+
+  // Detect standalone display mode and capture PWA beforeinstallprompt
+  useEffect(() => {
+    if (
+      window.matchMedia('(display-mode: standalone)').matches ||
+      window.navigator.standalone === true
+    ) {
+      setIsInstalled(true);
+    }
+
+    const handleBeforeInstall = (e) => {
+      e.preventDefault();
+      setDeferredPrompt(e);
+    };
+
+    const handleAppInstalled = () => {
+      setIsInstalled(true);
+      setDeferredPrompt(null);
+    };
+
+    window.addEventListener('beforeinstallprompt', handleBeforeInstall);
+    window.addEventListener('appinstalled', handleAppInstalled);
+
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
+      window.removeEventListener('appinstalled', handleAppInstalled);
+    };
+  }, []);
+
+  const handleNativeInstall = async () => {
+    if (!deferredPrompt) {
+      setIsInstallOpen(true);
+      return;
+    }
+    try {
+      deferredPrompt.prompt();
+      const choice = await deferredPrompt.userChoice;
+      if (choice && choice.outcome === 'accepted') {
+        setIsInstalled(true);
+      }
+      setDeferredPrompt(null);
+    } catch (err) {
+      console.warn('Install error:', err);
+      setIsInstallOpen(true);
+    }
+  };
 
   // Saved Action Cards / Notes
   const [actionCards, setActionCards] = useState([
@@ -285,8 +333,11 @@ export default function App() {
         <TopBar
           status={status}
           onOpenInstall={() => setIsInstallOpen(true)}
+          onNativeInstall={handleNativeInstall}
           isDesktopExpanded={isDesktopExpanded}
           onToggleDesktopExpanded={() => setIsDesktopExpanded(!isDesktopExpanded)}
+          isInstalled={isInstalled}
+          deferredPrompt={deferredPrompt}
         />
 
         {/* 2. Main Content Area */}
@@ -448,6 +499,9 @@ export default function App() {
       <InstallModal
         isOpen={isInstallOpen}
         onClose={() => setIsInstallOpen(false)}
+        deferredPrompt={deferredPrompt}
+        onNativeInstall={handleNativeInstall}
+        isInstalled={isInstalled}
       />
     </div>
   );

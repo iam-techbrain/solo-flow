@@ -1,10 +1,12 @@
-// Solo Flow PWA Service Worker
-const CACHE_NAME = 'soloflow-v2';
+// Solo Flow PWA Service Worker v3
+const CACHE_NAME = 'soloflow-v3';
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
   '/manifest.json',
   '/logo.png',
+  '/icon-192.png',
+  '/icon-512.png',
   '/og-image.png'
 ];
 

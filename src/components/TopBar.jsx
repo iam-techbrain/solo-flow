@@ -1,14 +1,25 @@
 import React from 'react';
 import SoloFlowLogo from './SoloFlowLogo';
-import { Download, Smartphone, Maximize2 } from 'lucide-react';
+import { Download, Smartphone, Maximize2, CheckCircle2 } from 'lucide-react';
 
 export default function TopBar({
   status,
   onOpenInstall,
+  onNativeInstall,
   isDesktopExpanded,
   onToggleDesktopExpanded,
+  isInstalled,
+  deferredPrompt,
 }) {
   const isActive = status === 'listening' || status === 'organizing';
+
+  const handleInstallAction = () => {
+    if (deferredPrompt) {
+      onNativeInstall();
+    } else {
+      onOpenInstall();
+    }
+  };
 
   return (
     <header className="sticky top-0 z-30 w-full backdrop-blur-2xl bg-white/80 border-b border-slate-200/60 px-5 py-3.5 transition-all">
@@ -49,15 +60,22 @@ export default function TopBar({
             </div>
           )}
 
-          {/* Install App Button */}
-          <button
-            onClick={onOpenInstall}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-950 hover:bg-slate-900 text-white text-xs font-bold shadow-md shadow-slate-900/10 active:scale-95 transition-all"
-            title="Install App"
-          >
-            <Download className="w-3.5 h-3.5 text-slate-300" />
-            <span className="font-display">Install</span>
-          </button>
+          {/* Install App Button / Installed Status */}
+          {isInstalled ? (
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold shadow-xs">
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+              <span className="font-display">Installed</span>
+            </div>
+          ) : (
+            <button
+              onClick={handleInstallAction}
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-950 hover:bg-slate-900 text-white text-xs font-bold shadow-md shadow-slate-950/10 active:scale-95 transition-all"
+              title="Install on this device"
+            >
+              <Download className="w-3.5 h-3.5 text-indigo-400" />
+              <span className="font-display">Install</span>
+            </button>
+          )}
         </div>
       </div>
     </header>
