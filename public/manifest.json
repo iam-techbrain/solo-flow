@@ -1,0 +1,18 @@
+{
+  "short_name": "SoloFlow",
+  "name": "Solo Flow — AI Executive Assistant",
+  "description": "Mobile-first voice-driven AI executive assistant for calendar meetings, quick capture, and structured notes.",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "/",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "display": "standalone",
+  "orientation": "portrait"
+}
